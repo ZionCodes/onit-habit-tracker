@@ -12,7 +12,7 @@ import { formatShort } from '@/lib/date';
 import { formatAmount, periodWord } from '@/lib/habits';
 import { formatStreak, habitStats, isDone, isDue, isOver, pauseEnd, periodTotal, weekCount, type Skips } from '@/lib/stats';
 import { ciKey, useStore } from '@/lib/store';
-import { CSS_EASE_OUT, EASE_OUT, MOTION, R, S, useTheme, withAlpha } from '@/lib/theme';
+import { CSS_EASE_OUT, EASE_OUT, MOTION, R, S, surface, useTheme, withAlpha } from '@/lib/theme';
 import { showToast } from '@/lib/toast';
 import type { Habit } from '@/lib/types';
 
@@ -158,7 +158,7 @@ export const HabitCard = memo(function HabitCard({
   onLongPress?: () => void;
   dragging?: boolean;
 }) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const weekStart = useStore((s) => s.settings.weekStart);
   const value = values[date];
   const amount = periodTotal(habit, values, date, weekStart);
@@ -200,6 +200,7 @@ export const HabitCard = memo(function HabitCard({
       style={({ pressed }) => [
         styles.card,
         { backgroundColor: pressed ? c.cardAlt : c.card, borderColor: dragging ? habit.color : 'transparent' },
+        surface(scheme),
       ]}
     >
       <View style={[styles.header, resting && { opacity: 0.5 }]}>

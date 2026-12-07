@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View, type StyleProp, type TextProps, type
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, type CSSTransitionProperties } from 'react-native-reanimated';
 
 import { PressableScale } from './PressableScale';
-import { CSS_EASE_OUT, EASE_IN_OUT, font, R, S, TYPE, useTheme, withAlpha, type FontWeight, type TypeVariant } from '@/lib/theme';
+import { CSS_EASE_OUT, displayFont, EASE_IN_OUT, font, R, S, surface, TYPE, useTheme, withAlpha, type FontWeight, type TypeVariant } from '@/lib/theme';
 
 type Weight = FontWeight;
 export type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -39,12 +39,14 @@ export function T({
   const s = size ?? ramp?.size ?? 15;
   // Large sizes read better slightly tightened; `display` asks for that off the ramp.
   const tracking = ramp && !size ? ramp.tracking : display || s >= 22 ? -0.4 : 0;
+  // Titles and hero numbers use the display face; an off-ramp size of 22+ counts as a title.
+  const face = (display ?? ramp?.display ?? s >= 22) ? displayFont : font;
   return (
     <Text
       {...props}
       style={[
         {
-          ...font[w],
+          ...face[w],
           fontSize: s,
           color: color ?? (muted ? c.muted : c.text),
           letterSpacing: tracking,
@@ -57,8 +59,8 @@ export function T({
 }
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  const { c } = useTheme();
-  return <View style={[styles.card, { backgroundColor: c.card }, style]}>{children}</View>;
+  const { c, scheme } = useTheme();
+  return <View style={[styles.card, { backgroundColor: c.card }, surface(scheme), style]}>{children}</View>;
 }
 
 /** Section heading inside a screen (sentence case, headline step). */
@@ -313,8 +315,8 @@ export function Row({
 
 /** A grouped list: rows inside one card. */
 export function Group({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  const { c } = useTheme();
-  return <View style={[styles.group, { backgroundColor: c.card }, style]}>{children}</View>;
+  const { c, scheme } = useTheme();
+  return <View style={[styles.group, { backgroundColor: c.card }, surface(scheme), style]}>{children}</View>;
 }
 
 // A Reanimated CSS transition: the fill eases to each new value on the UI thread.

@@ -8,7 +8,7 @@ import { Button, Chip, T } from '@/components/ui';
 import { formatShort, today } from '@/lib/date';
 import { formatAmount, periodWord } from '@/lib/habits';
 import { ciKey, useStore } from '@/lib/store';
-import { font, R, S, useTheme } from '@/lib/theme';
+import { displayFont, R, S, useTheme } from '@/lib/theme';
 
 /** Form sheet: type an exact amount for a measurable habit on one day. */
 export default function LogAmount() {
@@ -67,7 +67,7 @@ export default function LogAmount() {
           accessibilityLabel={`Amount in ${habit.unit || 'units'}`}
           returnKeyType="done"
           onSubmitEditing={save}
-          style={[styles.input, { color: c.text, ...font.bold, letterSpacing: -1 }]}
+          style={[styles.input, { color: c.text, ...displayFont.bold, letterSpacing: -1 }]}
         />
         {habit.unit ? (
           <T variant="title" muted style={styles.unit}>

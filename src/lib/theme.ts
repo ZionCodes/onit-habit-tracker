@@ -26,35 +26,36 @@ type Colors = {
 };
 
 export const PALETTES = {
-  // Near-black with an electric lime accent. The default from v1.4.1.
+  // The default: warm graphite (dark) and paper (light) with the Onit lime accent.
+  // Calm premium: one warm-neutral family, soft contrast between surfaces, lime used sparingly.
   lime: {
     label: 'Lime',
     dark: {
-      bg: '#0B0B0F',
-      card: '#16161D',
-      cardAlt: '#212129',
-      border: '#2C2C36',
-      text: '#F4F4F5',
-      muted: '#A1A1AA',
-      faint: '#71717A',
-      empty: '#26262F',
+      bg: '#0E0F11',
+      card: '#17181B',
+      cardAlt: '#212226',
+      border: '#2A2B30',
+      text: '#F2F1EC',
+      muted: '#A3A29B',
+      faint: '#6C6B66',
+      empty: '#24252A',
       accent: '#C8F04A',
       accentInk: '#C8F04A',
-      onAccent: '#111113',
+      onAccent: '#121212',
       danger: '#FF6B6B',
     },
     light: {
-      bg: '#F6F6F3',
+      bg: '#F3F2EE',
       card: '#FFFFFF',
-      cardAlt: '#EDEDE8',
-      border: '#E0E0DA',
-      text: '#111113',
-      muted: '#5B5B63',
-      faint: '#9A9AA2',
-      empty: '#E7E7E1',
+      cardAlt: '#EAE9E3',
+      border: '#E0DED6',
+      text: '#141416',
+      muted: '#5F5E58',
+      faint: '#9B9A93',
+      empty: '#E6E4DD',
       accent: '#C8F04A',
       accentInk: '#4D7C0F',
-      onAccent: '#111113',
+      onAccent: '#141416',
       danger: '#C93C3C',
     },
   },
@@ -272,38 +273,54 @@ export function withAlpha(hex: string, alpha: number) {
 }
 
 /** Corner radius: pills for controls, a soft card, a tighter input. Pair with borderCurve: 'continuous'. */
-export const R = { pill: 999, card: 20, input: 14 } as const;
+export const R = { pill: 999, card: 24, input: 16 } as const;
+
+/**
+ * Card depth. Light mode lifts cards off the paper with a soft, wide shadow; dark mode
+ * relies on the lighter card colour (shadows don't read on near-black).
+ */
+export function surface(scheme: 'dark' | 'light') {
+  return scheme === 'light' ? { boxShadow: '0 1px 2px rgba(20, 20, 22, 0.04), 0 6px 20px rgba(20, 20, 22, 0.05)' } : null;
+}
 
 /** Spacing on a 4-point grid: rows < groups < sections. */
 export const S = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 28 } as const;
 
 /**
- * Typography is the platform's own face (Roboto on Android, SF on iOS), set by weight.
- * Hierarchy comes from the ramp below, with tight tracking on large sizes, not from a
- * decorative font.
+ * Two faces, loaded at start-up (see FONT_ASSETS): Plus Jakarta Sans for titles and numbers,
+ * Inter for everything you read. Each weight is its own file, so styles name the family
+ * directly instead of setting fontWeight (Android would fake the weight).
  */
 export const font = {
-  regular: { fontWeight: '400' },
-  medium: { fontWeight: '500' },
-  semibold: { fontWeight: '600' },
-  bold: { fontWeight: '700' },
+  regular: { fontFamily: 'Inter_400Regular' },
+  medium: { fontFamily: 'Inter_500Medium' },
+  semibold: { fontFamily: 'Inter_600SemiBold' },
+  bold: { fontFamily: 'Inter_700Bold' },
+} as const satisfies Record<string, TextStyle>;
+
+/** Display face, one step heavier than the text weight it stands in for. */
+export const displayFont = {
+  regular: { fontFamily: 'PlusJakartaSans_600SemiBold' },
+  medium: { fontFamily: 'PlusJakartaSans_600SemiBold' },
+  semibold: { fontFamily: 'PlusJakartaSans_700Bold' },
+  bold: { fontFamily: 'PlusJakartaSans_800ExtraBold' },
 } as const satisfies Record<string, TextStyle>;
 
 export type FontWeight = keyof typeof font;
 
 export const TYPE = {
-  largeTitle: { size: 32, weight: 'bold', tracking: -0.8 },
-  title: { size: 22, weight: 'bold', tracking: -0.4 },
-  headline: { size: 17, weight: 'semibold', tracking: -0.2 },
-  body: { size: 16, weight: 'regular', tracking: 0 },
-  callout: { size: 15, weight: 'regular', tracking: 0 },
-  footnote: { size: 13, weight: 'regular', tracking: 0 },
-  caption: { size: 12, weight: 'medium', tracking: 0.2 },
+  largeTitle: { size: 34, weight: 'bold', tracking: -1, display: true },
+  title: { size: 22, weight: 'bold', tracking: -0.5, display: true },
+  headline: { size: 17, weight: 'semibold', tracking: -0.2, display: false },
+  body: { size: 16, weight: 'regular', tracking: -0.1, display: false },
+  callout: { size: 15, weight: 'regular', tracking: -0.1, display: false },
+  footnote: { size: 13, weight: 'regular', tracking: 0, display: false },
+  caption: { size: 12, weight: 'medium', tracking: 0.1, display: false },
   /** Chart and legend labels. */
-  micro: { size: 11, weight: 'medium', tracking: 0.2 },
+  micro: { size: 11, weight: 'medium', tracking: 0.2, display: false },
   /** The hero number on a stat tile. */
-  number: { size: 28, weight: 'bold', tracking: -0.6 },
-} as const satisfies Record<string, { size: number; weight: FontWeight; tracking: number }>;
+  number: { size: 30, weight: 'bold', tracking: -0.8, display: true },
+} as const satisfies Record<string, { size: number; weight: FontWeight; tracking: number; display: boolean }>;
 export type TypeVariant = keyof typeof TYPE;
 
 /** Motion vocabulary: one set of springs and curves for the whole app. */

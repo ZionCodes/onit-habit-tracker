@@ -1,4 +1,5 @@
 import type { Session } from '@supabase/supabase-js';
+import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
 import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -14,6 +15,7 @@ import { LaunchScreen } from '@/components/LaunchScreen';
 import { Toast } from '@/components/Toast';
 import { Button, T } from '@/components/ui';
 import { autoBackupIfDue } from '@/lib/backup';
+import { FONT_ASSETS } from '@/lib/fonts';
 import { installGlobalErrorHandler, logError } from '@/lib/errorLog';
 import { scheduleEveningCheckIn, scheduleReminders } from '@/lib/notifications';
 import { handleReminderAction, isReminderAction } from '@/lib/reminderActions';
@@ -127,7 +129,12 @@ export default function RootLayout() {
     return () => clearTimeout(t);
   }, [habits, checkIns, palette, weekStart, hydrated]);
 
-  const ready = hydrated && authReady;
+  // The launch animation covers font loading. If a font fails, carry on with the system face.
+  const [fontsLoaded, fontError] = useFonts(FONT_ASSETS);
+  useEffect(() => {
+    if (fontError) logError(fontError, { where: 'useFonts' });
+  }, [fontError]);
+  const ready = hydrated && authReady && (fontsLoaded || !!fontError);
 
   // Tapping a reminder opens that habit.
   const response = Notifications.useLastNotificationResponse();
@@ -184,8 +191,8 @@ export default function RootLayout() {
           headerTitleStyle: { ...font.semibold },
           contentStyle: { backgroundColor: c.bg },
           headerBackButtonDisplayMode: 'minimal',
-          // The platform's push (Android: slide in from the right); a plain fade with reduced motion.
-          animation: reduceMotion ? 'fade' : Platform.OS === 'android' ? 'slide_from_right' : 'default',
+          // A layered push: the new screen slides over while the old one drifts back (calmer than a flat slide).
+          animation: reduceMotion ? 'fade' : Platform.OS === 'android' ? 'ios_from_right' : 'default',
         }}
       >
         <Stack.Protected guard={signedIn}>
