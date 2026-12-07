@@ -14,8 +14,10 @@ import { showToast } from '@/lib/toast';
 function readTokens(url: string | null) {
   if (!url) return null;
   const params = new URLSearchParams(url.split('#')[1] ?? url.split('?')[1] ?? '');
-  const access_token = params.get('access_token');
-  const refresh_token = params.get('refresh_token');
+  // Only password-recovery links may sign in here; other token types are ignored.
+  const recovery = params.get('type') === 'recovery';
+  const access_token = recovery ? params.get('access_token') : null;
+  const refresh_token = recovery ? params.get('refresh_token') : null;
   const error = params.get('error_description');
   return { access_token, refresh_token, error };
 }
@@ -34,6 +36,23 @@ export default function ResetPassword() {
     (async () => {
       const tokens = readTokens(url);
       if (tokens?.access_token && tokens.refresh_token) {
+        // A link must never swap this phone onto another account (unsynced changes would be
+        // wiped). Check whose link it is before using it.
+        const [{ data: current }, { data: linked, error: linkError }] = await Promise.all([
+          supabase.auth.getSession(),
+          supabase.auth.getUser(tokens.access_token),
+        ]);
+        if (cancelled) return;
+        if (linkError || !linked.user) {
+          setMessage('This reset link is invalid or has expired. Request a new one from the sign-in screen.');
+          setStatus('invalid');
+          return;
+        }
+        if (current.session && current.session.user.id !== linked.user.id) {
+          setMessage('This reset link is for a different account. Sign out first, then open the link again.');
+          setStatus('invalid');
+          return;
+        }
         const { error } = await supabase.auth.setSession({ access_token: tokens.access_token, refresh_token: tokens.refresh_token });
         if (cancelled) return;
         if (error) {
