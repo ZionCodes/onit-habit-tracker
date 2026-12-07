@@ -1,7 +1,7 @@
 ## Onit project rules
 
 - Scope: single-user Phase 1 features only. Phase 2 (social, friends, challenges, Discover feed, proof photos; see `docs/PHASE-2.md`) is parked until the owner says otherwise.
-- UI: system font only, no welcome carousel, and no Reanimated `itemLayoutAnimation` on the Today `ReorderableList`.
+- UI: Plus Jakarta Sans (display) + Inter (text), loaded via expo-font at launch; widgets stay on the system font. No welcome carousel, and no Reanimated `itemLayoutAnimation` on the Today `ReorderableList`.
 - Data: reuse existing Supabase columns and JSONB fields before asking for new SQL.
 - Releases: prefer JS-only OTA updates (`eas update --channel preview`) on the EAS free plan. Build a new APK only for native modules, permissions, widget config or an `app.json` version change. Before any release run `npx tsc --noEmit`, `npx expo lint`, `npx expo-doctor` and `npx expo export --platform android` (see README).
 
