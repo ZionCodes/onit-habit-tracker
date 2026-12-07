@@ -26,7 +26,7 @@ npx expo export --platform android
 npm test
 ```
 
-- **JS-only changes** go out as an over-the-air update: `npx eas-cli@latest update --channel preview --message "..."`.
+- **JS-only changes** go out as an over-the-air update: `npx eas-cli@latest update --channel preview --environment preview --platform android --message "..."`. The Supabase values come from the EAS `preview` environment (set on expo.dev). After publishing, check the bundle contains them: `grep -a -c xpdqsjcpclyslpseujrn dist/_expo/static/js/android/*.hbc` should print 1.
 - **A new APK** (`npx eas-cli@latest build --profile preview --platform android`) is needed only when native modules, permissions, the widget config or the `app.json` version change. The EAS free plan has limited builds, and `runtimeVersion` follows the app version.
 - **Dependency upgrades** (`npx expo install --fix`, `npm audit fix`) belong with a new APK build, never in an OTA update. They bump native packages such as `expo-modules-core`, and the installed APK wouldn't match.
 
